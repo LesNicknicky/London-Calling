@@ -145,3 +145,13 @@
 .lbl { fill: currentColor; font-family: var(--font-display); }
 a.panel { cursor: pointer; outline: none; }
 .panel:focus-visible rect { stroke: #fff; stroke-width: 4; }
+
+:root { --paper: #ffffff; --frame: #3843a8; --ink: #3843a8; --line: #e53a3f; }
+.dark { --paper: #11163d; --frame: #3843a8; --ink: #ffffff; --line: #ff7075; }
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-frame: var(--frame);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+}

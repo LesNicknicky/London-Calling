@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { cn } from '@/lib/utils';
 import { Pen, fit } from './pen';
 import { Sketch } from './Sketch';
-import { ICONS, laptop, penTool, roundel, type IconKey } from './icons';
+import { ICONS, ROUNDEL, laptop, penTool, roundel, type IconKey } from './icons';
 import { useTitleLayout } from './useTitleLayout';
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin);
@@ -19,8 +19,7 @@ type Slot = {
 };
 
 const GAP = 4;
-const BASE_W = 680;
-const H = 550;
+const VIEW = { w: 680, h: 550 };
 
 const FILL: Record<Tone, string> = { blue: 'fill-london-blue', red: 'fill-london-red' };
 const CHALK: Record<Tone, string> = { blue: 'text-chalk-blue', red: 'text-chalk-red' };
@@ -31,43 +30,27 @@ const rng = (seed: number) => {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 };
 
-/** Icon panels, laid out for the base width. Panels with an href double as navigation. */
 const SLOTS: Slot[] = [
-  { id: 'tea', x: 10, y: 10, w: 100, h: 120, tone: 'blue', from: 'top', icon: 'tea', href: '#about', label: 'About' },
+  { id: 'tea', x: 10, y: 10, w: 100, h: 120, tone: 'blue', from: 'top', icon: 'tea', href: '#projects', label: 'Projects' },
   { id: 'bus', x: 120, y: 10, w: 120, h: 120, tone: 'red', from: 'top', icon: 'bus', href: '#projects', label: 'Projects' },
-  { id: 'bridge', x: 250, y: 10, w: 210, h: 120, tone: 'blue', from: 'top', icon: 'bridge', href: '#certs', label: 'Certificates' },
-  { id: 'ben', x: 470, y: 10, w: 90, h: 120, tone: 'blue', from: 'top', icon: 'ben', href: '#home', label: 'Home' },
-  { id: 'phone', x: 570, y: 10, w: 100, h: 120, tone: 'red', from: 'right', icon: 'phone', href: '#contact', label: 'Contact' },
+  { id: 'bridge', x: 250, y: 10, w: 210, h: 120, tone: 'blue', from: 'top', icon: 'bridge', href: '#projects', label: 'Projects' },
+  { id: 'ben', x: 470, y: 10, w: 90, h: 120, tone: 'blue', from: 'top', icon: 'ben', href: '#projects', label: 'Projects' },
+  { id: 'phone', x: 570, y: 10, w: 100, h: 120, tone: 'red', from: 'right', icon: 'phone', href: '#projects', label: 'Projects' },
   { id: 'busSide', x: 10, y: 422, w: 190, h: 118, tone: 'blue', from: 'bottom', icon: 'busSide' },
   { id: 'jack', x: 210, y: 422, w: 100, h: 54, tone: 'red', from: 'bottom', icon: 'jack' },
   { id: 'umbrella', x: 210, y: 484, w: 100, h: 56, tone: 'blue', from: 'bottom', icon: 'umbrella' },
   { id: 'eye', x: 320, y: 422, w: 170, h: 118, tone: 'blue', from: 'bottom', icon: 'eye' },
 ];
 
-/** Drawing width that matches the screen's shape, never narrower than the base. */
-const screenWidth = () => BASE_W;
-
-function useScreenWidth() {
-  const [width, setWidth] = useState(screenWidth);
-  useEffect(() => {
-    let timer = 0;
-    const onResize = () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => setWidth(screenWidth()), 200);
-    };
-    window.addEventListener('resize', onResize);
-    return () => { clearTimeout(timer); window.removeEventListener('resize', onResize); };
-  }, []);
-  return width;
-}
-
 /** Global coordinates of a point inside an icon's design box. */
-function anchor(slots: Slot[], id: string, dx: number, dy: number) {
-  const s = slots.find((x) => x.id === id)!;
+function anchor(id: string, dx: number, dy: number) {
+  const s = SLOTS.find((x) => x.id === id)!;
   const i = ICONS[s.icon];
   const f = fit(s.x, s.y, s.w, s.h, i.w, i.h);
   return { x: f.ox + dx * f.k, y: f.oy + dy * f.k, k: f.k };
 }
+const BEN = anchor('ben', 45, 84);
+const EYE = anchor('eye', 85, 58);
 
 function Speckle({ x, y, w, h, tone, seed }: { x: number; y: number; w: number; h: number; tone: Tone; seed: number }) {
   const dots = useMemo(() => {
@@ -96,7 +79,7 @@ function Panel({ x, y, w, h, tone, from, depth, seed, icon, href, label, childre
       <g className={cn('art', CHALK[tone])}>{children}</g>
     </>
   );
-  const common = { className: 'panel', 'data-from': from, 'data-depth': depth, 'data-icon': icon };
+  const common = { className: 'panel cursor-pointer', 'data-from': from, 'data-depth': depth, 'data-icon': icon };
   return href ? <a href={href} aria-label={label} {...common}>{body}</a> : <g {...common}>{body}</g>;
 }
 
@@ -110,17 +93,19 @@ function IconArt({ slot }: { slot: Slot }) {
   return <Sketch pen={pen} />;
 }
 
-function DoodleArt({ kind, x, y, seed }: { kind: Doodle; x: number; y: number; seed: number }) {
+function DoodleArt({ kind, seed }: { kind: Doodle; seed: number }) {
   const pen = useMemo(() => {
     const p = new Pen(seed, { ox: 0, oy: 0, k: 1 });
-    const draw = { laptop, roundel, pen: penTool }[kind];
-    draw(p, x, y);
+    if (kind === 'laptop') laptop(p, 110, 350);
+    if (kind === 'roundel') roundel(p, ROUNDEL.x, ROUNDEL.y);
+    if (kind === 'pen') penTool(p, 615, 200);
     return p;
-  }, [kind, x, y, seed]);
+  }, [kind, seed]);
   return <Sketch pen={pen} />;
 }
 
-function Hands({ x, y, k }: { x: number; y: number; k: number }) {
+function Hands() {
+  const { x, y, k } = BEN;
   return (
     <g className="hands" data-cx={x} data-cy={y} stroke="currentColor" strokeLinecap="round" fill="none">
       <line className="hand-h" x1={x} y1={y} x2={x} y2={y - 8 * k} strokeWidth={2.4 * k} />
@@ -133,32 +118,18 @@ function Hands({ x, y, k }: { x: number; y: number; k: number }) {
 export function LondonCover() {
   const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const want = useScreenWidth();
-  const { aRef, bRef, layout } = useTitleLayout(want);
-  const W = layout?.w ?? BASE_W;
-  const sx = W / BASE_W;
-
-  const slots = useMemo(() => SLOTS.map((s) => ({ ...s, x: s.x * sx, w: s.w * sx })), [sx]);
-  const ben = anchor(slots, 'ben', 45, 84);
-  const eye = anchor(slots, 'eye', 85, 58);
-  const ring = { x: W - 204, y: 206 };
-  const doodleAt: Record<Doodle, { x: number; y: number }> = {
-    laptop: { x: 110, y: 350 },
-    roundel: ring,
-    pen: { x: W - 65, y: 200 },
-  };
+  const { aRef, bRef, layout } = useTitleLayout(VIEW.w);
 
   /** Title-band panels: dividers fall exactly between letters. */
   const bands = useMemo(() => {
     if (!layout) return [];
-    const { w } = layout;
     const a = [layout.a[2], layout.a[4]];
     const b = [layout.b[1], layout.b[3], layout.b[5]];
     const row = (y: number, from: From, cells: [number, number, Tone, Doodle?][]) =>
       cells.map(([x, x2, tone, doodle], i) => ({ id: `band-${y}-${i}`, x, y, w: x2 - x, h: 130, tone, from, doodle }));
     return [
-      ...row(140, 'left', [[10, a[0] - GAP, 'blue'], [a[0] + GAP, a[1] - GAP, 'red'], [a[1] + GAP, w - 130, 'blue', 'roundel'], [w - 120, w - 10, 'red', 'pen']]),
-      ...row(282, 'right', [[10, b[0] - GAP, 'red', 'laptop'], [b[0] + GAP, b[1] - GAP, 'blue'], [b[1] + GAP, b[2] - GAP, 'red'], [b[2] + GAP, w - 10, 'blue']]),
+      ...row(140, 'left', [[10, a[0] - GAP, 'blue'], [a[0] + GAP, a[1] - GAP, 'red'], [a[1] + GAP, 550, 'blue', 'roundel'], [560, 670, 'red', 'pen']]),
+      ...row(282, 'right', [[10, b[0] - GAP, 'red', 'laptop'], [b[0] + GAP, b[1] - GAP, 'blue'], [b[1] + GAP, b[2] - GAP, 'red'], [b[2] + GAP, 670, 'blue']]),
     ];
   }, [layout]);
 
@@ -172,6 +143,8 @@ export function LondonCover() {
       const canHover = matchMedia('(hover: hover)').matches;
       const panels = Array.from(svg.querySelectorAll<SVGGElement>('.panel'));
       const cleanups: Array<() => void> = [];
+      let leaving = false;
+      svg.style.pointerEvents = '';
 
       /* Big Ben shows real London time */
       const hands = svg.querySelector<SVGGElement>('.hands');
@@ -199,8 +172,8 @@ export function LondonCover() {
 
       /* ambient loops */
       if (!reduce) {
-        eyeSpin = spin($('.wheel')[0], eye.x, eye.y, 90);
-        spin($('.ring')[0], ring.x, ring.y, 50);
+        eyeSpin = spin($('.wheel')[0], EYE.x, EYE.y, 90);
+        spin($('.ring')[0], ROUNDEL.x, ROUNDEL.y, 50);
         gsap.to($('.steam'), { y: -4, opacity: 0.5, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
         gsap.to($('.mugsteam'), { y: -3, opacity: 0.4, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
         gsap.to($('.cursor'), { x: 3, y: 4, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' });
@@ -235,8 +208,7 @@ export function LondonCover() {
       const enter = safe((panel: SVGGElement) => {
         gsap.to(panel, { scale: 1.05, rotation: gsap.utils.random(-1.4, 1.4), duration: 0.45, ease: 'back.out(2.2)', overwrite: 'auto' });
         gsap.fromTo(panel.querySelectorAll('.art .sk'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.55, ease: 'power2.out', stagger: { amount: 0.35, from: 'random' }, overwrite: 'auto' });
-        const dest = panel.getAttribute('aria-label');
-        if (dest) $('.dest')[0].textContent = `NEXT STOP: ${dest.toUpperCase()}`;
+        $('.dest')[0].textContent = 'London calls';
         const art = panel.querySelector('.art');
         switch (panel.dataset.icon) {
           case 'phone':
@@ -261,7 +233,7 @@ export function LondonCover() {
         fx.delete(panel);
         if (panel.dataset.icon === 'umbrella') gsap.set(panel.querySelectorAll('.rain path'), { y: 0, opacity: 1 });
         if (panel.dataset.icon === 'eye' && eyeSpin) gsap.to(eyeSpin, { timeScale: 1, duration: 1, ease: 'power2.out' });
-        if (panel.getAttribute('aria-label')) $('.dest')[0].textContent = '';
+        $('.dest')[0].textContent = '';
       });
 
       panels.forEach((p) => {
@@ -276,25 +248,45 @@ export function LondonCover() {
         });
       });
 
-      /* title: hop on hover, slap on click */
+      /* title: hop on hover */
       $('.ltr').forEach((l) => {
         const hop = safe(() => gsap.fromTo(l, { y: 0 }, { y: -7, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out', overwrite: 'auto' }));
         l.addEventListener('pointerenter', hop);
         cleanups.push(() => l.removeEventListener('pointerenter', hop));
       });
-
-      let busy = false;
-      const slap = safe(() => {
-        if (busy) return;
-        busy = true;
-        gsap.timeline({ onComplete: () => { busy = false; } })
-          .to($('.ltr'), { y: (_i: number, el: Element) => (el.classList.contains('ltr-a') ? 150 : -150), duration: 0.25, ease: 'power3.in', stagger: 0.02 })
-          .to($('.ltr-a'), { y: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.06 }, '>0.1')
-          .to($('.ltr-b'), { y: 0, duration: 0.9, ease: 'bounce.out', stagger: 0.05 }, '<0.15');
-      });
       const title = $('.title')[0];
-      title.addEventListener('click', slap);
-      cleanups.push(() => title.removeEventListener('click', slap));
+
+      /* click anywhere: scatter, then go to Projects */
+      const disperse = safe((e: Event) => {
+        e.preventDefault();
+        if (leaving) return;
+        leaving = true;
+        intro.progress(1).kill();
+        svg.style.pointerEvents = 'none';
+        svg.querySelectorAll('g[clip-path]').forEach((g) => g.removeAttribute('clip-path'));
+
+        const pieces = [...panels, ...Array.from(svg.querySelectorAll<SVGGraphicsElement>('.ltr, .dest'))];
+        const away = pieces.map((el) => {
+          const b = el.getBBox();
+          return { x: (b.x + b.width / 2 - VIEW.w / 2) * 2, y: (b.y + b.height / 2 - VIEW.h / 2) * 2 };
+        });
+
+        gsap.to(pieces, {
+          x: (i: number) => away[i].x,
+          y: (i: number) => away[i].y,
+          rotation: () => gsap.utils.random(-45, 45),
+          scale: 0.4,
+          opacity: 0,
+          transformOrigin: '50% 50%',
+          duration: 0.7,
+          ease: 'power3.in',
+          stagger: { amount: 0.2, from: 'random' },
+          overwrite: true,
+          onComplete: () => { location.hash = 'projects'; },
+        });
+      });
+      svg.addEventListener('click', disperse);
+      cleanups.push(() => svg.removeEventListener('click', disperse));
 
       /* parallax and chalk dust (mouse only) */
       if (canHover && !reduce) {
@@ -307,6 +299,7 @@ export function LondonCover() {
         let di = 0, lx = -99, ly = -99;
 
         const onMove = safe((e: PointerEvent) => {
+          if (leaving) return;
           const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
           panels.forEach((p, i) => {
             const d = +(p.dataset.depth ?? 3) * 2;
@@ -337,59 +330,59 @@ export function LondonCover() {
     <div ref={rootRef} className="h-full w-full">
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         role="group"
-        aria-label="London Calling: portfolio navigation"
+        aria-label="London Calling: click to see the projects"
         className={cn('block h-full w-full select-none', !layout && 'invisible')}
       >
         <defs>
-          <clipPath id="clipA"><rect x="10" y="140" width={W - 20} height="130" /></clipPath>
-          <clipPath id="clipB"><rect x="10" y="282" width={W - 20} height="130" /></clipPath>
+          <clipPath id="clipA"><rect x="10" y="140" width="660" height="130" /></clipPath>
+          <clipPath id="clipB"><rect x="10" y="282" width="660" height="130" /></clipPath>
         </defs>
-        <rect width={W} height={H} className="fill-background" />
+        <rect width={VIEW.w} height={VIEW.h} className="fill-background" />
 
         {/* invisible copies that measure where each letter lands */}
         <text ref={aRef} x={16} y={268} fontSize={160} letterSpacing={4} opacity={0} aria-hidden="true" className="font-display">LONDON</text>
-        <text ref={bRef} x={want - 16} y={402} fontSize={160} letterSpacing={4} textAnchor="end" opacity={0} aria-hidden="true" className="font-display">CALLING</text>
+        <text ref={bRef} x={664} y={402} fontSize={160} letterSpacing={4} textAnchor="end" opacity={0} aria-hidden="true" className="font-display">CALLING</text>
 
         {layout && (
           <>
-            {slots.map((s) => (
+            {SLOTS.map((s) => (
               <Panel key={s.id} {...s} depth={3} seed={seedOf(s.id)}>
                 <IconArt slot={s} />
-                {s.id === 'ben' && <Hands {...ben} />}
+                {s.id === 'ben' && <Hands />}
               </Panel>
             ))}
 
             {bands.map(({ doodle, ...b }) => (
               <Panel key={b.id} {...b} depth={6} seed={seedOf(b.id)}>
-                {doodle && <DoodleArt kind={doodle} {...doodleAt[doodle]} seed={seedOf(b.id)} />}
+                {doodle && <DoodleArt kind={doodle} seed={seedOf(b.id)} />}
               </Panel>
             ))}
 
-            <Panel id="name" x={500 * sx} y={422} w={170 * sx} h={118} tone="red" from="right" depth={3} seed={5}>
+            <Panel id="name" x={500} y={422} w={170} h={118} tone="red" from="right" depth={3} seed={5}>
               <g className="name-copy font-ui" textAnchor="middle" fontWeight={600} fill="currentColor">
-                <text x={585 * sx} y="442" fontSize="11" letterSpacing="2">A PORTFOLIO BY</text>
-                <text x={585 * sx} y="470" fontSize="24" letterSpacing="5" className="fill-white">RAHIEM</text>
-                <text x={585 * sx} y="494" fontSize="24" letterSpacing="5" className="fill-white">REYEL</text>
-                <text x={585 * sx} y="514" fontSize="11" letterSpacing="1">FRONTEND &amp; ASPIRING</text>
-                <text x={585 * sx} y="528" fontSize="11" letterSpacing="1">FULLSTACK</text>
+                <text x="585" y="442" fontSize="11" letterSpacing="2">A PORTFOLIO BY</text>
+                <text x="585" y="470" fontSize="24" letterSpacing="5" className="fill-white">RAHIEM</text>
+                <text x="585" y="494" fontSize="24" letterSpacing="5" className="fill-white">REYEL</text>
+                <text x="585" y="514" fontSize="11" letterSpacing="1">FRONTEND &amp; ASPIRING</text>
+                <text x="585" y="528" fontSize="11" letterSpacing="1">FULLSTACK</text>
               </g>
             </Panel>
 
             {/* station sign on the white bar, shown on hover */}
-            <text className="dest font-display fill-london-red" x={W / 2} y="279.4" fontSize="10" letterSpacing="3" textAnchor="middle" aria-hidden="true" />
+            <text className="dest font-display fill-london-red" x={VIEW.w / 2} y="279.4" fontSize="10" letterSpacing="3" textAnchor="middle" aria-hidden="true" />
 
             {/* one <text> per letter so GSAP can move each one */}
-            <g className="title" aria-hidden="true" data-depth="6">
+            <g className="title cursor-pointer" aria-hidden="true">
               <g clipPath="url(#clipA)">
                 {'LONDON'.split('').map((c, i) => (
-                  <text key={i} x={layout.a[i]} y={268} fontSize={160} className="ltr ltr-a font-display cursor-pointer fill-white">{c}</text>
+                  <text key={i} x={layout.a[i]} y={268} fontSize={160} className="ltr ltr-a font-display fill-white">{c}</text>
                 ))}
               </g>
               <g clipPath="url(#clipB)">
                 {'CALLING'.split('').map((c, i) => (
-                  <text key={i} x={layout.b[i]} y={402} fontSize={160} className="ltr ltr-b font-display cursor-pointer fill-white">{c}</text>
+                  <text key={i} x={layout.b[i]} y={402} fontSize={160} className="ltr ltr-b font-display fill-white">{c}</text>
                 ))}
               </g>
             </g>
