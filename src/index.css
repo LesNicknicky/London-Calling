@@ -129,3 +129,19 @@
     @apply font-sans;
     }
 }
+
+@theme inline {
+  --color-london-blue: #3843a8;
+  --color-london-red: #e53a3f;
+  --color-chalk-blue: #eceaff;
+  --color-chalk-red: #ffe3e0;
+  --font-display: 'League Gothic', 'Bebas Neue', Impact, sans-serif;
+  --font-ui: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark { --background: #0a0d26; }
+
+.sk { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.lbl { fill: currentColor; font-family: var(--font-display); }
+a.panel { cursor: pointer; outline: none; }
+.panel:focus-visible rect { stroke: #fff; stroke-width: 4; }
