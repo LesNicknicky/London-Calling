@@ -7,8 +7,8 @@ export type Label = { t: string; x: number; y: number; size: number; ls: number;
 
 /** Fit a design box (w0 x h0) into a panel: scaled by height, centred horizontally. */
 export const fit = (x: number, y: number, w: number, h: number, w0: number, h0: number): Fit => {
-  const k = h / h0;
-  return { ox: x + (w - w0 * k) / 2, oy: y, k };
+  const k = Math.min(h / h0, w / w0);
+  return { ox: x + (w - w0 * k) / 2, oy: y + (h - h0 * k) / 2, k };
 };
 
 export class Pen {
@@ -61,6 +61,20 @@ export class Pen {
     for (let i = 0; i <= n; i++) {
       const a = a0 + ((a1 - a0) * i) / n;
       d += `${i ? 'L' : 'M'}${this.X(cx + Math.cos(a) * rx + this.jit(0.8))} ${this.Y(cy + Math.sin(a) * ry + this.jit(0.8))}`;
+    }
+    this.push(d, w);
+  }
+
+    /** One smooth stroke through the points, like a single pen movement. Repeat a point for a sharp corner. */
+  curve(pts: [number, number][], w = 2, closed = false) {
+    const n = pts.length;
+    const at = (i: number) => pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))];
+    let d = `M${this.X(pts[0][0])} ${this.Y(pts[0][1])}`;
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2);
+      d += `C${this.X(b[0] + (c[0] - a[0]) / 6 + this.jit(0.7))} ${this.Y(b[1] + (c[1] - a[1]) / 6 + this.jit(0.7))} `
+        + `${this.X(c[0] - (e[0] - b[0]) / 6 + this.jit(0.7))} ${this.Y(c[1] - (e[1] - b[1]) / 6 + this.jit(0.7))} `
+        + `${this.X(c[0] + this.jit(0.5))} ${this.Y(c[1] + this.jit(0.5))}`;
     }
     this.push(d, w);
   }

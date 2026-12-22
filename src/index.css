@@ -155,3 +155,11 @@ a.panel { cursor: pointer; outline: none; }
   --color-ink: var(--ink);
   --color-line: var(--line);
 }
+
+@theme inline {
+  --color-hm-blue: #1746a2;
+  --color-hm-red: #e11b22;
+}
+.hm .sk { stroke-width: 1.15; }
+.tile .art { transition: color 0.35s; }
+.tile[data-lit] .art { color: #fff; }
