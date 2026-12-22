@@ -1,49 +1,64 @@
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { useLayoutEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export type Page = 'about' | 'projects' | 'certs' | 'contact';
-
-/* uneven widths, like the cover panels */
-const LINKS = [
-  ['home', 'md:flex-[1]'],
-  ['about', 'md:flex-[1.2]'],
-  ['projects', 'md:flex-[1.6]'],
-  ['certs', 'md:flex-[1]'],
-  ['contact', 'md:flex-[1.4]'],
-] as const;
+const LINKS = ['home', 'about', 'projects', 'certs', 'contact'];
+const ROW = 'grid grid-cols-5 md:flex';
+const CELL = 'flex flex-1 items-center justify-center border-l-4 py-3 font-display text-lg tracking-[0.2em] first:border-l-0 md:text-2xl';
 
 export function Navbar({ current }: { current: Page }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const ribbon = el.querySelector('.ribbon')!;
+    const links = Array.from(el.querySelectorAll('a'));
+    const active = links.find((a) => a.dataset.id === current)!;
+    const move = (a: HTMLAnchorElement, duration = 0.8) =>
+      gsap.to(ribbon, {
+        clipPath: `inset(4px ${el.clientWidth - a.offsetLeft - a.offsetWidth}px 4px ${a.offsetLeft}px)`,
+        duration, ease: 'expo.out', overwrite: true,
+      });
+    const back = () => move(active);
+    const offs = links.map((a) => {
+      const go = () => move(a);
+      a.addEventListener('pointerenter', go);
+      a.addEventListener('focus', go);
+      return () => { a.removeEventListener('pointerenter', go); a.removeEventListener('focus', go); };
+    });
+    el.addEventListener('pointerleave', back);
+    const resize = () => move(active, 0);
+    window.addEventListener('resize', resize);
+    back();
+    return () => {
+      offs.forEach((f) => f());
+      el.removeEventListener('pointerleave', back);
+      window.removeEventListener('resize', resize);
+    };
+  }, [current]);
+
   return (
-    <header className="flex flex-wrap gap-[6px]">
-      <a href="#home" className="nav-cell flex flex-1 items-center bg-london-red px-5 py-2 font-display text-3xl tracking-wide text-white md:flex-none">
+    <header className="flex flex-wrap gap-2">
+      <a href="#home" className="hm-in flex flex-1 items-center bg-paper px-6 py-2 font-display text-3xl tracking-wide text-hm-red md:flex-none">
         RAHIEM REYEL
       </a>
-
-      <nav aria-label="Main" className="order-last grid w-full grid-cols-5 gap-[6px] md:order-none md:flex md:w-auto md:flex-1">
-        {LINKS.map(([id, grow]) => {
-          const active = id === current;
-          return (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={active ? 'page' : undefined}
-              className={cn(
-                'nav-cell group relative flex items-center justify-center overflow-hidden py-3 font-display text-lg tracking-wider outline-none md:text-2xl',
-                grow,
-                active ? 'bg-london-red text-white' : 'bg-paper text-ink hover:text-white focus-visible:text-white',
-              )}
-            >
-              {!active && (
-                <span aria-hidden="true" className="absolute inset-0 translate-y-full bg-london-blue transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0" />
-              )}
-              <span className="relative">{id.toUpperCase()}</span>
+      <nav ref={ref} aria-label="Main" className="hm-in relative order-last w-full bg-paper md:order-0 md:w-auto md:flex-1">
+        <div className={cn(ROW, 'h-full')}>
+          {LINKS.map((id) => (
+            <a key={id} data-id={id} href={`#${id}`} aria-current={id === current ? 'page' : undefined} className={cn(CELL, 'border-hm-blue text-hm-blue dark:text-white')}>
+              {id.toUpperCase()}
             </a>
-          );
-        })}
+          ))}
+        </div>
+        {/* a red copy of the row, clipped to the marker, so text is never white on white */}
+        <div aria-hidden="true" className={cn(ROW, 'ribbon pointer-events-none absolute inset-0 bg-hm-red text-white [clip-path:inset(4px_9999px_4px_0px)]')}>
+          {LINKS.map((id) => <span key={id} className={cn(CELL, 'border-transparent')}>{id.toUpperCase()}</span>)}
+        </div>
       </nav>
-
-      <div className="nav-cell flex">
-        <ThemeToggle className="h-full min-h-12 w-14 rounded-none border-0 bg-paper text-ink dark:bg-paper" />
+      <div className="hm-in flex bg-paper">
+        <ThemeToggle className="h-full min-h-12 w-14 rounded-none border-0 bg-paper text-hm-blue dark:bg-paper dark:text-white" />
       </div>
     </header>
   );

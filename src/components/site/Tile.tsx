@@ -27,17 +27,16 @@ export function Doodle({ icon, className }: { icon: IconKey; className?: string 
   );
 }
 
-type Props = { icon: IconKey; red?: boolean; className?: string };
-
-export function Tile({ icon, red, className }: Props) {
+export function Tile({ icon, red }: { icon: IconKey; red?: boolean }) {
   return (
     <div
       aria-hidden="true"
-      data-icon={icon}
       data-red={red ? '' : undefined}
-      className={cn('tile relative min-h-0 min-w-0 cursor-pointer bg-paper text-line data-red:bg-london-red data-red:text-white', className)}
+      className="tile hm hm-in relative min-h-0 min-w-0 cursor-pointer overflow-hidden bg-paper text-hm-red data-red:bg-hm-red data-red:text-white"
     >
-      <Doodle icon={icon} className="art absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)]" />
+      <div className={cn('fill absolute inset-0 [clip-path:inset(100%_0_0_0)]', red ? 'bg-hm-blue' : 'bg-hm-red')} />
+      {red && <div className="inner absolute inset-2 border-4 border-white" />}
+      <Doodle icon={icon} className="art absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)]" />
     </div>
   );
 }

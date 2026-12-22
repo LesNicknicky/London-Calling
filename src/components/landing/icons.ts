@@ -1,4 +1,6 @@
 import { PI, TAU, type Pen } from './pen';
+import { LONDON } from './londonIcons';
+import { ORNAMENTS } from './ornaments';
 
 export type Draw = (p: Pen) => void;
 
@@ -141,6 +143,8 @@ const eye: Draw = (p) => {
 };
 
 export const ICONS = {
+  ...LONDON,
+  ...ORNAMENTS,
   tea: { w: 100, h: 150, draw: tea },
   bus: { w: 120, h: 150, draw: busFront },
   bridge: { w: 210, h: 150, draw: bridge },
