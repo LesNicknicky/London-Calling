@@ -80,7 +80,7 @@ const HIDDEN = 'inset(0% 0% 100% 0%)';
 
 function Card({ project, red, className }: { project: Project; red?: boolean; className?: string }) {
   return (
-    <article tabIndex={0} className={cn('pj pj-card group relative overflow-hidden outline-none', red ? 'bg-hm-red text-white' : 'bg-paper text-ink', className)}>
+    <article tabIndex={0} className={cn('pj pj-card group relative overflow-hidden outline-none', red ? 'bg-hm-red text-white' : 'bg-paper text-hm-blue dark:text-white', className)}>
       <div aria-hidden="true" className={cn('pj-wipe absolute inset-0', red ? 'bg-hm-blue' : 'bg-hm-red')} />
       {red && <div aria-hidden="true" className="pointer-events-none absolute inset-3 border-4 border-white" />}
       <div className="relative flex h-full flex-col gap-3 p-8 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">
@@ -182,16 +182,15 @@ export default function Projects() {
   );
 
   const [feature, ...rest] = PROJECTS;
-  const odd = PROJECTS.length % 2 === 1;
+  const last = rest[rest.length - 1];
 
   return (
-    <div ref={ref} className="grid grid-cols-1 gap-2 bg-hm-blue p-2 md:grid-cols-6">
-      <Card project={feature} red className="md:col-span-4" />
-      <Art icon="arch" className="md:col-span-2" />
-      {rest.map((p, i) => (
-        <Card key={p.title} project={p} className={odd && i === rest.length - 1 ? 'md:col-span-4' : 'md:col-span-3'} />
-      ))}
-      <Art icon="tier" className={odd ? 'md:col-span-2' : 'md:col-span-6'} />
+    <div ref={ref} className="grid grid-cols-1 gap-2 md:auto-rows-[minmax(calc(50cqh-4px),auto)] md:grid-cols-2">
+      <Card project={feature} red />
+      <Art icon="arch" />
+      {rest.slice(0, -1).map((p) => <Card key={p.title} project={p} />)}
+      <Art icon="tier" />
+      <Card project={last} />
     </div>
   );
 }
