@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import Landing from "@/components/landing/Landing"
-import { About, Certs, Contact } from "@/components/pages/Pages"
+import { About } from "@/components/pages/About"
+import { Certs, Contact } from "@/components/pages/Pages"
 import Projects from "@/components/projects/Projects"
 import { Shell } from "@/components/site/Shell"
 import type { Page } from "@/components/site/Navbar"
