@@ -31,109 +31,52 @@ export function useShellMotion(
       }
 
       const intro = gsap
-        .timeline({ defaults: { ease: "expo.inOut" } })
+        .timeline({ defaults: { ease: "power3.out" } })
         .fromTo(
           q(".sweep"),
           { xPercent: 0 },
-          { xPercent: 101, duration: 1.1, stagger: { each: 0.12, from: "end" } }
+          { xPercent: 101, duration: 0.8, ease: "power3.inOut", stagger: { each: 0.08, from: "end" } }
         )
         .fromTo(
           q(".hm-in"),
           { clipPath: (i: number) => SHUT[i % 4] },
-          {
-            clipPath: OPEN,
-            duration: 1.1,
-            stagger: 0.07,
-            clearProps: "clipPath",
-          },
-          0.35
+          { clipPath: OPEN, duration: 0.8, stagger: 0.04, clearProps: "clipPath" },
+          0.3
         )
-        .from(q(".stripe"), { scaleX: 0, duration: 1.3, stagger: 0.12 }, 0.7)
-        .from(
-          q(".ch"),
-          {
-            yPercent: 110,
-            skewY: 12,
-            duration: 1.1,
-            ease: "expo.out",
-            stagger: 0.05,
-          },
-          0.9
-        )
+        .from(q(".stripe"), { scaleX: 0, duration: 0.8, stagger: 0.08 }, 0.5)
+        .from(q(".ch"), { yPercent: 110, duration: 0.7, stagger: 0.03 }, 0.5)
+        .from(q(".page-body"), { y: 20, opacity: 0, duration: 0.6 }, 0.7)
         .fromTo(
           q(".hm .sk"),
-          { drawSVG: "50% 50%" },
-          {
-            drawSVG: "0% 100%",
-            duration: 1.8,
-            ease: "power2.inOut",
-            stagger: { amount: 1.2, from: "random" },
-          },
-          0.8
-        )
-        .from(q(".hm .lbl"), { opacity: 0, duration: 0.5 }, 2.2)
-        .from(
-          q(".inner"),
-          { scale: 1.25, opacity: 0, duration: 1.2, ease: "expo.out" },
+          { drawSVG: "0%" },
+          { drawSVG: "100%", duration: 0.9, ease: "power1.inOut", stagger: { amount: 0.6 } },
           1
-        )
-        .from(
-          q(".page-body"),
-          { y: 30, opacity: 0, duration: 0.9, ease: "expo.out" },
-          1.3
         )
 
       toArray<HTMLElement>(".tile", root).forEach((t) => {
         const fill = t.querySelector(".fill")
         const art = t.querySelector(".art")
-        on(t, "pointerenter", () => {
-          t.setAttribute("data-lit", "")
-          gsap.to(fill, {
-            clipPath: OPEN,
-            duration: 0.8,
-            ease: "expo.out",
-            overwrite: true,
-          })
-          gsap.to(art, { scale: 1.08, duration: 0.8, ease: "expo.out" })
-          gsap.fromTo(
-            t.querySelectorAll(".sk"),
-            { drawSVG: "0%" },
-            { drawSVG: "100%", duration: 1.1, stagger: 0.008, overwrite: true }
-          )
-        })
-        on(t, "pointerleave", () => {
-          t.removeAttribute("data-lit")
-          gsap.to(fill, {
-            clipPath: SHUT[3],
-            duration: 0.6,
-            ease: "expo.inOut",
-            overwrite: true,
-          })
-          gsap.to(art, { scale: 1, duration: 0.6, ease: "expo.out" })
-        })
-        gsap.set(t, { transformPerspective: 800 }) // set once, never animated
+        const hover = (lit: boolean) => {
+          t.toggleAttribute("data-lit", lit)
+          gsap.to(fill, { clipPath: lit ? OPEN : SHUT[3], duration: 0.5, ease: "power3.out", overwrite: true })
+          gsap.to(art, { scale: lit ? 1.08 : 1, duration: 0.5, ease: "power3.out", overwrite: "auto" })
+        }
+        on(t, "pointerenter", () => hover(true))
+        on(t, "pointerleave", () => hover(false))
+        gsap.set(t, { transformPerspective: 800 })
         on(t, "click", () =>
-          gsap.fromTo(
-            t,
-            { rotationY: 0 },
-            {
-              rotationY: 360,
-              duration: 1.2,
-              ease: "expo.inOut",
-              overwrite: "auto",
-            }
-          )
+          gsap.fromTo(t, { rotationY: 0 }, { rotationY: 360, duration: 0.9, ease: "power3.inOut", overwrite: "auto" })
         )
       })
 
       const movers = q(".tile .art").map((a: Element, i: number) => ({
-        x: gsap.quickTo(a, "x", { duration: 1, ease: "power3" }),
-        y: gsap.quickTo(a, "y", { duration: 1, ease: "power3" }),
-        d: i % 2 ? -12 : 12,
+        x: gsap.quickTo(a, "x", { duration: 0.8, ease: "power3" }),
+        y: gsap.quickTo(a, "y", { duration: 0.8, ease: "power3" }),
+        d: i % 2 ? -10 : 10,
       }))
       on(window, "pointermove", (e) => {
         const { clientX, clientY } = e as PointerEvent
-        movers.forEach((m) => {
+        movers.forEach((m: { x: (n: number) => void; y: (n: number) => void; d: number }) => {
           m.x((clientX / innerWidth - 0.5) * m.d)
           m.y((clientY / innerHeight - 0.5) * m.d)
         })
@@ -143,77 +86,31 @@ export function useShellMotion(
         intro.progress(1)
         gsap.set(q(".petal"), { autoAlpha: 0 })
       } else {
-        gsap.to(q(".float"), {
-          y: -5,
+        // float the whole drawing, which is much cheaper than moving shapes inside it
+        gsap.to(q(".tile .art"), {
+          yPercent: -3,
           duration: 2.4,
           yoyo: true,
           repeat: -1,
           ease: "sine.inOut",
           stagger: 0.3,
+          force3D: true,
         })
-        gsap.to(q(".rose"), {
-          rotation: 360,
-          svgOrigin: "50 60",
-          duration: 30,
-          repeat: -1,
-          ease: "none",
-        })
-        gsap.to(q(".heart"), {
-          scale: 1.2,
-          transformOrigin: "50% 50%",
-          duration: 0.5,
-          yoyo: true,
-          repeat: -1,
-          repeatDelay: 0.4,
-        })
-        gsap.to(q(".hand-m"), {
-          rotation: 360,
-          svgOrigin: "45 84",
-          duration: 6,
-          repeat: -1,
-          ease: "none",
-        })
-        gsap.to(q(".bubble"), {
-          rotation: 8,
-          scale: 1.1,
-          transformOrigin: "80% 100%",
-          duration: 0.4,
-          yoyo: true,
-          repeat: -1,
-          repeatDelay: 1,
-        })
-        gsap.fromTo(
-          q(".rain path"),
-          { y: -10, opacity: 1 },
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.7,
-            ease: "none",
-            stagger: { each: 0.15, repeat: -1 },
-          }
-        )
-        gsap
-          .timeline({ repeat: -1, repeatDelay: 3, delay: 3 })
-          .to(q(".ch"), {
-            keyframes: { y: [0, -14, 0] },
-            duration: 0.7,
-            stagger: 0.07,
-          })
-
+        gsap.to(q(".hand-m"), { rotation: 360, svgOrigin: "45 84", duration: 6, repeat: -1, ease: "none" })
         q(".petal").forEach((p: Element) =>
           gsap.fromTo(
             p,
-            { x: () => random(0, innerWidth), y: 0, rotation: 0 },
+            { x: () => random(0, innerWidth), y: () => innerHeight + 30, scale: () => random(0.6, 1.4), opacity: 0.9 },
             {
-              x: `+=${random(-160, 160)}`,
-              y: () => innerHeight + 40,
-              rotation: random(-540, 540),
-              duration: random(9, 16),
-              delay: random(0, 7),
+              x: `+=${random(-90, 90)}`,
+              y: -40,
+              opacity: 0,
+              duration: random(11, 18),
+              delay: random(0, 8),
               ease: "none",
               repeat: -1,
               repeatRefresh: true,
+              force3D: true,
             }
           )
         )

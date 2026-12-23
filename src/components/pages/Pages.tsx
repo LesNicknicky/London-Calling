@@ -64,46 +64,6 @@ function Art({ icon, className }: { icon: IconKey; className?: string }) {
   )
 }
 
-function Photo() {
-  return (
-    <figure className="hm-in group relative min-h-96 bg-paper md:row-span-2">
-      <div className="absolute inset-3 overflow-hidden border-4 border-hm-red">
-        <img
-          src="/RahiemFormal.jpg"
-          alt="Rahiem Reyel"
-          className="size-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-        />
-      </div>
-    </figure>
-  )
-}
-
-export function About() {
-  return (
-    <div className={GRID}>
-      <Photo />
-      <Panel title="RAHIEM REYEL" red>
-        <p>
-          An Aspiring Software Engineer & Full-Stack Developer, Future MSCS
-          Graduate, Professor of Computer Science, and Physician specializing in
-          Emergency Medicine.
-        </p>
-        <p className="mt-4 font-display text-3xl tracking-wide">
-          {"I'll tell you about me"}
-        </p>
-      </Panel>
-      <Panel title="CASE FILE">
-        <p>Mid-May to late August 2026</p>
-        <p className="mt-2">Full-Stack Developer intern at MBC Media Group</p>
-        <p className="mt-2">
-          Built a radio advertisement monitoring system with a Slim 4 and MySQL
-          backend and a React dashboard.
-        </p>
-      </Panel>
-    </div>
-  )
-}
-
 // fill in "by" with the issuer and year; it stays hidden while empty
 const CERTS = [
   { title: "AI for Beginners", by: "", image: "/certs/AIForBeginners.jpg" },
@@ -161,9 +121,9 @@ export function Certs() {
 }
 
 const LINKS = [
-  { name: "EMAIL", href: "", text: "rahiemreyel@gmail.com" },
-  { name: "GITHUB", href: "", text: "github.com/LesNicknicky" },
-  { name: "LINKEDIN", href: "", text: "https://www.linkedin.com/in/rahiem-reyel-29648a384/" },
+  { name: "EMAIL", href: "mailto:rahiemreyel@gmail.com", text: "rahiemreyel@gmail.com" },
+  { name: "GITHUB", href: "https://github.com/LesNicknicky", text: "github.com/LesNicknicky" },
+  { name: "LINKEDIN", href: "https://www.linkedin.com/in/rahiem-reyel-29648a384/", text: "linkedin.com/in/rahiem-reyel" },
 ]
 
 export function Contact() {
@@ -172,13 +132,13 @@ export function Contact() {
       <Art icon="postbox" />
       {LINKS.map((l, i) => (
         <Panel key={l.name} title={l.name} red={i === 0}>
-          {l.href ? (
-            <a className="underline underline-offset-4" href={l.href}>
-              {l.text}
-            </a>
-          ) : (
-            <p>{l.text}</p>
-          )}
+          <a
+            className="break-all underline underline-offset-4"
+            href={l.href}
+            {...(l.href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
+          >
+            {l.text}
+          </a>
         </Panel>
       ))}
     </div>
