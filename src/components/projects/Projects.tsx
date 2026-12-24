@@ -1,12 +1,9 @@
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { cn } from '@/lib/utils';
-import { Doodle } from '@/components/site/Tile';
-import type { IconKey } from '@/components/landing/icons';
 
-gsap.registerPlugin(useGSAP, DrawSVGPlugin);
+gsap.registerPlugin(useGSAP);
 
 type Project = { title: string; tag?: string; date?: string; points: string[]; stack?: string[]; href?: string };
 
@@ -62,7 +59,7 @@ const PROJECTS: Project[] = [
       'Architected REST APIs and webhook integrations for the premium subscription system, enabling real-time event handling and automated billing.',
       'Led backend development across two semesters in Agile/Scrum, contributing to architecture decisions, DynamoDB schema design and sprint planning.',
     ],
-    stack: ['REST APIs(Express)', 'Webhooks', 'AWS',],
+    stack: ['REST APIs(Express)', 'Webhooks', 'AWS'],
   },
   {
     title: 'NeowSap',
@@ -75,44 +72,29 @@ const PROJECTS: Project[] = [
   },
 ];
 
-const SHOWN = 'inset(0% 0% 0% 0%)';
-const HIDDEN = 'inset(0% 0% 100% 0%)';
+function Card({ project, red }: { project: Project; red: boolean }) {
+  const summary = project.tag ?? project.points[0];
+  const details = project.tag ? project.points : project.points.slice(1);
 
-function Card({ project, red, className }: { project: Project; red?: boolean; className?: string }) {
   return (
-    <article tabIndex={0} className={cn('pj pj-card group relative overflow-hidden outline-none', red ? 'bg-hm-red text-white' : 'bg-paper text-hm-blue dark:text-white', className)}>
-      <div aria-hidden="true" className={cn('pj-wipe absolute inset-0', red ? 'bg-hm-blue' : 'bg-hm-red')} />
-      {red && <div aria-hidden="true" className="pointer-events-none absolute inset-3 border-4 border-white" />}
-      <div className="relative flex h-full flex-col gap-3 p-8 transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">
-        {project.date && <p className="text-xs font-semibold">{project.date}</p>}
-        <h2 className={cn('font-display leading-none tracking-wide', red ? 'text-5xl md:text-6xl' : 'text-3xl md:text-4xl')}>
-          {project.title.split(' ').map((word, i) => (
-            <span key={i} className="mr-[0.25em] inline-block overflow-hidden align-bottom">
-              <span className="pj-word inline-block">{word}</span>
-            </span>
-          ))}
-        </h2>
-        {project.tag && <p className="text-sm font-semibold">{project.tag}</p>}
-        <span aria-hidden="true" className="pj-rule h-0.5 w-20 shrink-0 origin-left bg-current" />
-        <ul className="max-w-prose list-disc space-y-1 pl-4 text-sm">
-          {project.points.map((p) => <li key={p}>{p}</li>)}
+    <article className={cn('pj flex flex-col gap-3 p-8', red ? 'bg-hm-red text-white' : 'bg-paper text-hm-blue dark:text-white')}>
+      {project.date && <p className="text-xs font-semibold">{project.date}</p>}
+      <h2 className="font-display text-4xl leading-none tracking-wide">{project.title}</h2>
+      <span aria-hidden="true" className="pj-rule h-0.5 w-20 origin-left bg-current" />
+      <p className="text-sm font-semibold">{summary}</p>
+      <details className="text-sm">
+        <summary className="cursor-pointer py-2 font-semibold underline underline-offset-4">More about this</summary>
+        <ul className="list-disc space-y-1 pl-4">
+          {details.map((p) => <li key={p}>{p}</li>)}
         </ul>
-        {project.stack && (
-          <ul className="mt-auto flex flex-wrap gap-2 pt-2">
-            {project.stack.map((s) => <li key={s} className="border border-current px-2 py-1 text-xs">{s}</li>)}
-          </ul>
-        )}
-        {project.href && <a href={project.href} target="_blank" rel="noreferrer" className="font-display text-xl tracking-wider underline underline-offset-4">Open project</a>}
-      </div>
+      </details>
+      {project.stack && (
+        <ul className="mt-auto flex flex-wrap gap-2 pt-2">
+          {project.stack.map((s) => <li key={s} className="border border-current px-2 py-1 text-xs">{s}</li>)}
+        </ul>
+      )}
+      {project.href && <a href={project.href} target="_blank" rel="noreferrer" className="font-display text-xl tracking-wider underline">Open project</a>}
     </article>
-  );
-}
-
-function Art({ icon, className }: { icon: IconKey; className?: string }) {
-  return (
-    <div aria-hidden="true" className={cn('pj relative min-h-52 bg-paper text-hm-red [&_.sk]:[stroke-width:1.2]', className)}>
-      <Doodle icon={icon} className="absolute inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)]" />
-    </div>
   );
 }
 
@@ -121,76 +103,28 @@ export default function Projects() {
 
   useGSAP(
     (_ctx, contextSafe) => {
-      const root = ref.current!;
-      const safe = contextSafe!;
-      const q = gsap.utils.selector(root);
-      const off: Array<() => void> = [];
-      const on = (el: Element, type: string, fn: (e: Event) => void) => {
-        const f = safe(fn);
-        el.addEventListener(type, f);
-        off.push(() => el.removeEventListener(type, f));
-      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cards = gsap.utils.toArray<HTMLElement>('.pj', ref.current);
+      gsap.set(cards, { autoAlpha: 0 });
 
-      gsap.set(q('.pj'), { autoAlpha: 0 });
-      gsap.set(q('.pj-wipe'), { xPercent: -101 });
-
-      const reveal = safe((el: Element, i: number) => {
-        const tl = gsap.timeline({ delay: i * 0.12 })
-        .set(el, { autoAlpha: 1 })
-        .fromTo(el, { clipPath: HIDDEN }, { clipPath: SHOWN, duration: 1.2, ease: 'expo.inOut', clearProps: 'clipPath' }, 0);
-        const words = el.querySelectorAll('.pj-word');
-        const rule = el.querySelector('.pj-rule');
-        const lines = el.querySelectorAll('.sk');
-        if (words.length) tl.from(words, { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.6);
-        if (rule) tl.from(rule, { scaleX: 0, duration: 0.8, ease: 'expo.out' }, 0.9);
-        if (lines.length) tl.fromTo(lines, { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 1.6, ease: 'power2.inOut', stagger: { amount: 1, from: 'random' } }, 0.5);
+      const reveal = contextSafe!((el: Element, i: number) => {
+        gsap.timeline({ delay: 0.3 + i * 0.12 })
+          .set(el, { autoAlpha: 1 })
+          .fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
+          .from(el.querySelector('.pj-rule'), { scaleX: 0, duration: 0.8, ease: 'expo.out' }, 0.7);
       });
       const io = new IntersectionObserver((entries) => {
-        entries.filter((e) => e.isIntersecting).forEach((e, i) => { io.unobserve(e.target); reveal(e.target, i + 2); });
+        entries.filter((e) => e.isIntersecting).forEach((e, i) => { io.unobserve(e.target); reveal(e.target, i); });
       }, { threshold: 0.1 });
-      q('.pj').forEach((el: Element) => io.observe(el));
-
-      const edge = (card: Element, e: Event) => {
-        const r = card.getBoundingClientRect();
-        const { clientX, clientY } = e as PointerEvent;
-        const x = (clientX - r.left) / r.width - 0.5;
-        const y = (clientY - r.top) / r.height - 0.5;
-        return Math.abs(x) > Math.abs(y) ? { xPercent: x > 0 ? 101 : -101, yPercent: 0 } : { xPercent: 0, yPercent: y > 0 ? 101 : -101 };
-      };
-      const cover = { xPercent: 0, yPercent: 0, duration: 0.7, ease: 'expo.out', overwrite: true };
-
-      q('.pj-card').forEach((card: HTMLElement) => {
-        const wipe = card.querySelector('.pj-wipe');
-        on(card, 'pointerenter', (e) => gsap.fromTo(wipe, edge(card, e), { ...cover }));
-        on(card, 'pointerleave', (e) => {
-          if (!card.matches(':focus-visible')) gsap.to(wipe, { ...edge(card, e), duration: 0.6, ease: 'expo.inOut', overwrite: true });
-        });
-        on(card, 'focus', () => {
-          if (card.matches(':focus-visible')) gsap.to(wipe, { ...cover });
-        });
-        on(card, 'blur', () => gsap.to(wipe, { xPercent: -101, duration: 0.5, overwrite: true }));
-      });
-
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.to(q('.rose'), { rotation: 360, svgOrigin: '50 60', duration: 30, repeat: -1, ease: 'none' });
-        gsap.to(q('.heart'), { scale: 1.2, transformOrigin: '50% 50%', duration: 0.5, yoyo: true, repeat: -1, repeatDelay: 0.4 });
-      }
-
-      return () => { io.disconnect(); off.forEach((fn) => fn()); };
+      cards.forEach((c) => io.observe(c));
+      return () => io.disconnect();
     },
     { scope: ref },
   );
 
-  const [feature, ...rest] = PROJECTS;
-  const last = rest[rest.length - 1];
-
   return (
-    <div ref={ref} className="grid grid-cols-1 gap-2 md:auto-rows-[minmax(calc(50cqh-4px),auto)] md:grid-cols-2">
-      <Card project={feature} red />
-      <Art icon="arch" />
-      {rest.slice(0, -1).map((p) => <Card key={p.title} project={p} />)}
-      <Art icon="tier" />
-      <Card project={last} />
+    <div ref={ref} className="grid gap-2 md:grid-cols-2">
+      {PROJECTS.map((p, i) => <Card key={p.title} project={p} red={[0, 3, 4].includes(i)} />)}
     </div>
   );
 }

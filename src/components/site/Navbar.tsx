@@ -32,7 +32,7 @@ export function Navbar({ current }: { current: Page }) {
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-0 bottom-0 h-[3px] origin-left bg-hm-red transition-transform duration-300 ease-out",
+                    "absolute inset-x-0 bottom-0 h-0.75 origin-left bg-hm-red transition-transform duration-300 ease-out",
                     id === current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
                   )}
                 />

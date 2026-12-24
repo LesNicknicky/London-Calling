@@ -857,6 +857,10 @@ export function LondonCover() {
           CALLING
         </text>
 
+        <text x="585" y="534" fontSize="10" letterSpacing="1" className="fill-white motion-safe:animate-pulse">
+         POP IN, WON'T YOU?
+        </text>
+
         {layout && ready && (
           <>
             {SLOTS.map((s) => (
