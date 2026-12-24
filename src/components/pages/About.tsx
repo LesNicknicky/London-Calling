@@ -28,7 +28,7 @@ function Scene({ icon, color }: { icon: IconKey; color: string }) {
 
 export function About() {
   return (
-    <div className={`flex min-h-full flex-col gap-2 bg-white ${BLUE}`}>
+    <div className={`flex flex-col gap-2 bg-white ${BLUE}`}>
       <div className="grid gap-2 bg-white md:grid-cols-[2fr_3fr]">
         <figure className={`hm-in flex flex-col p-5 ${BLUE}`}>
           <div className="flex-1 -rotate-2 bg-white p-3 shadow-xl transition-transform duration-500 hover:rotate-0">
@@ -51,24 +51,16 @@ export function About() {
             </div>
 
             <h2 className="font-display text-5xl tracking-wide text-[#d9252f]">Dear reader,</h2>
-            <p className="max-w-prose text-base font-semibold leading-8 bg-[repeating-linear-gradient(transparent_0_31px,#2350a533_31px_32px)]">
-              I'm Rahiem Reyel. An Aspiring Software Engineer & Full-Stack
-              Developer, Future MSCS Graduate, Professor of Computer Science,
-              and Physician specializing in Emergency Medicine.
+            <p className="max-w-prose bg-[repeating-linear-gradient(transparent_0_31px,#2350a533_31px_32px)] text-base font-semibold leading-8">
+              I'm Rahiem Reyel, an aspiring software engineer and full-stack
+              developer, and a future MSCS graduate.
             </p>
             <p className="mt-auto text-right font-display text-4xl tracking-wide">Yours, Rahiem</p>
           </div>
         </article>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 bg-white md:grid-cols-4">
-        <Scene icon="crown" color={`${RED} text-white`} />
-        <Scene icon="cab" color="bg-white text-[#2350a5]" />
-        <Scene icon="bus" color={`${BLUE} text-white`} />
-        <Scene icon="postbox" color="bg-white text-[#d9252f]" />
-      </div>
-
-      <article className={`hm-in flex-1 p-8 text-white ${RED}`}>
+      <article className={`hm-in p-8 text-white ${RED}`}>
         <h2 className="font-display text-5xl tracking-wide">P.S. My case file</h2>
         <p className="mt-3 font-semibold">Mid-May to late August 2026</p>
         <p className="mt-2 font-semibold">Full-Stack Developer intern at MBC Media Group</p>
@@ -86,6 +78,18 @@ export function About() {
           ))}
         </article>
       )}
+
+      <div className="grid grid-cols-2 gap-2 bg-white md:grid-cols-4">
+        <Scene icon="crown" color={`${RED} text-white`} />
+        <Scene icon="cab" color="bg-white text-[#2350a5]" />
+        <Scene icon="bus" color={`${BLUE} text-white`} />
+        <Scene icon="postbox" color="bg-white text-[#d9252f]" />
+      </div>
+
+      <p className="bg-white p-4 text-center text-xs text-[#2350a5]">
+        P.P.S. In another life, or a later one: Professor of Computer Science,
+        and a physician in emergency medicine.
+      </p>
     </div>
   )
 }

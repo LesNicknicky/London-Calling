@@ -1,29 +1,24 @@
-import { useRef, type ReactNode } from "react"
+import { useRef, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Doodle } from "@/components/site/Tile"
 import type { IconKey } from "@/components/landing/icons"
 
-// two rows always fill the screen, level with the side tiles
-const GRID =
-  "grid gap-2 md:auto-rows-[minmax(calc(50cqh-4px),auto)] md:grid-cols-2"
+const GRID = "grid gap-2 md:auto-rows-[minmax(16rem,auto)] md:grid-cols-2"
 
 function Panel({
   title,
   red,
-  className,
   children,
 }: {
   title: string
   red?: boolean
-  className?: string
   children: ReactNode
 }) {
   return (
     <article
       className={cn(
         "hm-in group relative flex flex-col justify-center overflow-hidden p-8",
-        red ? "bg-hm-red text-white" : "bg-paper text-hm-blue dark:text-white",
-        className
+        red ? "bg-hm-red text-white" : "bg-paper text-hm-blue dark:text-white"
       )}
     >
       <span
@@ -34,15 +29,10 @@ function Panel({
         )}
       />
       {red && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-3 border-4 border-white"
-        />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-3 border-4 border-white" />
       )}
       <div className="relative transition-colors duration-500 group-hover:text-white">
-        <h2 className="font-display text-4xl tracking-wide md:text-5xl">
-          {title}
-        </h2>
+        <h2 className="font-display text-4xl tracking-wide md:text-5xl">{title}</h2>
         <span className="stripe my-3 block h-0.5 w-20 origin-left bg-current" />
         <div className="text-sm font-semibold">{children}</div>
       </div>
@@ -50,16 +40,15 @@ function Panel({
   )
 }
 
-function Art({ icon, className }: { icon: IconKey; className?: string }) {
+function Art({ icon }: { icon: IconKey }) {
   return (
-    <div
-      aria-hidden="true"
-      className={cn("hm hm-in relative min-h-52 bg-paper text-hm-red", className)}
-    >
-      <Doodle
-        icon={icon}
-        className="absolute inset-5 h-[calc(100%-2.5rem)] w-[calc(100%-2.5rem)]"
-      />
+    <div className="hm hm-in flex min-h-64 flex-col bg-paper p-5 text-hm-red">
+      <div aria-hidden="true" className="relative flex-1">
+        <Doodle icon={icon} className="absolute inset-0 h-full w-full" />
+      </div>
+      <p className="pt-3 text-center font-display text-3xl tracking-wide">
+        Fancy a tea? Contact me
+      </p>
     </div>
   )
 }
@@ -127,18 +116,29 @@ const LINKS = [
 ]
 
 export function Contact() {
+  const [copied, setCopied] = useState(false)
+
   return (
     <div className={GRID}>
       <Art icon="postbox" />
       {LINKS.map((l, i) => (
         <Panel key={l.name} title={l.name} red={i === 0}>
           <a
-            className="break-all underline underline-offset-4"
+            className="break-all underline underline-offset-4 after:absolute after:-inset-[100vmax]"
             href={l.href}
             {...(l.href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
           >
             {l.text}
           </a>
+          {i === 0 && (
+            <button
+              type="button"
+              className="relative z-10 mt-3 block border-2 border-current px-3 py-2"
+              onClick={() => navigator.clipboard.writeText(l.text).then(() => setCopied(true))}
+            >
+              {copied ? "Email copied" : "Copy email"}
+            </button>
+          )}
         </Panel>
       ))}
     </div>
