@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react"
 import Landing from "@/components/landing/Landing"
 import { About } from "@/components/pages/About"
+import { Diaries } from "@/components/pages/Diaries"
 import { Certs, Contact } from "@/components/pages/Pages"
 import Projects from "@/components/projects/Projects"
 import { Shell } from "@/components/site/Shell"
 import type { Page } from "@/components/site/Navbar"
 
-const PAGES: Page[] = ["about", "projects", "certs", "contact"]
+const PAGES: Page[] = ["about", "projects", "diaries", "certs", "contact"]
 const VIEWS = {
   about: About,
   projects: Projects,
+  diaries: Diaries,
   certs: Certs,
   contact: Contact,
 }

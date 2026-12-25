@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { LABELS } from "./labels"
 
-export type Page = "about" | "projects" | "certs" | "contact"
-const LINKS = ["home", "about", "projects", "certs", "contact"]
+export type Page = "about" | "projects" | "diaries" | "certs" | "contact"
+const LINKS = ["home", "about", "projects", "diaries", "certs", "contact"]
 
 export function Navbar({ current }: { current: Page }) {
   return (
@@ -16,14 +16,14 @@ export function Navbar({ current }: { current: Page }) {
       </a>
 
       <nav aria-label="Main" className="order-last w-full bg-paper md:order-0 md:w-auto md:flex-1">
-        <div className="grid h-full grid-cols-5">
+        <div className="grid h-full grid-cols-3 lg:grid-cols-6">
           {LINKS.map((id) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={id === current ? "page" : undefined}
               className={cn(
-                "group flex items-center justify-center border-l-4 border-hm-blue py-3 text-center font-display text-base tracking-wider first:border-l-0 md:text-2xl md:tracking-[0.15em]",
+                "group flex items-center justify-center border-l-4 border-hm-blue py-3 text-center font-display text-base tracking-wider first:border-l-0 md:text-xl xl:text-2xl",
                 "text-hm-blue dark:text-white"
               )}
             >
@@ -33,7 +33,9 @@ export function Navbar({ current }: { current: Page }) {
                   aria-hidden="true"
                   className={cn(
                     "absolute inset-x-0 bottom-0 h-0.75 origin-left bg-hm-red transition-transform duration-300 ease-out",
-                    id === current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                    id === current
+                      ? "scale-x-100"
+                      : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
                   )}
                 />
               </span>
