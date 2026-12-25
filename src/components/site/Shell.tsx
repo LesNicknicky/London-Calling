@@ -7,7 +7,13 @@ import { LABELS } from "./labels"
 const SIDE =
   "sticky top-24 hidden h-[calc(100svh-7rem)] grid-rows-[120px_1fr_1fr] gap-2 self-start lg:grid"
 
-export function Shell({ current, children }: { current: Page; children: ReactNode }) {
+export function Shell({
+  current,
+  children,
+}: {
+  current: Page
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
@@ -33,7 +39,11 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
             className="overflow-hidden px-6 py-1 text-center font-display text-5xl tracking-wide text-hm-blue md:text-6xl dark:text-white"
           >
             {LABELS[current].split("").map((c, i) => (
-              <span key={`${current}-${i}`} aria-hidden="true" className="ch inline-block">
+              <span
+                key={`${current}-${i}`}
+                aria-hidden="true"
+                className="ch inline-block"
+              >
                 {c === " " ? "\u00a0" : c}
               </span>
             ))}
@@ -52,7 +62,10 @@ export function Shell({ current, children }: { current: Page; children: ReactNod
         </aside>
       </div>
 
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50"
+      >
         {["bg-hm-red", "bg-white", "bg-hm-blue"].map((c) => (
           <div key={c} className={`sweep absolute inset-0 ${c}`} />
         ))}

@@ -857,8 +857,14 @@ export function LondonCover() {
           CALLING
         </text>
 
-        <text x="585" y="534" fontSize="10" letterSpacing="1" className="fill-white motion-safe:animate-pulse">
-         POP IN, WON'T YOU?
+        <text
+          x="585"
+          y="534"
+          fontSize="10"
+          letterSpacing="1"
+          className="fill-white motion-safe:animate-pulse"
+        >
+          POP IN, WON'T YOU?
         </text>
 
         {layout && ready && (
@@ -899,12 +905,12 @@ export function LondonCover() {
                 fontWeight={600}
                 fill="currentColor"
               >
-                <text x="585" y="442" fontSize="11" letterSpacing="2">
+                <text x="585" y="439" fontSize="11" letterSpacing="2">
                   A PORTFOLIO BY
                 </text>
                 <text
                   x="585"
-                  y="470"
+                  y="464"
                   fontSize="24"
                   letterSpacing="5"
                   className="fill-white"
@@ -913,18 +919,27 @@ export function LondonCover() {
                 </text>
                 <text
                   x="585"
-                  y="494"
+                  y="487"
                   fontSize="24"
                   letterSpacing="5"
                   className="fill-white"
                 >
                   REYEL
                 </text>
-                <text x="585" y="514" fontSize="11" letterSpacing="1">
+                <text x="585" y="503" fontSize="10" letterSpacing="1">
                   FRONTEND &amp; ASPIRING
                 </text>
-                <text x="585" y="528" fontSize="11" letterSpacing="1">
+                <text x="585" y="515" fontSize="10" letterSpacing="1">
                   FULLSTACK
+                </text>
+                <text
+                  x="585"
+                  y="532"
+                  fontSize="10"
+                  letterSpacing="1"
+                  className="fill-white motion-safe:animate-pulse"
+                >
+                  POP IN, WON'T YOU?
                 </text>
               </g>
             </Panel>
