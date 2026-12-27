@@ -10,15 +10,20 @@ export function ThemeToggle({ className }: { className?: string }) {
     theme === "dark" ||
     (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
 
-  function toggle({ clientX: x, clientY: y }: MouseEvent) {
+  function toggle(e: MouseEvent<HTMLElement>) {
     const next = dark ? "light" : "dark"
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!document.startViewTransition || calm) return setTheme(next)
+    if (!document.startViewTransition) return setTheme(next)
 
+    // Start from the button's centre, so keyboard presses work too
+    const box = e.currentTarget.getBoundingClientRect()
+    const x = box.left + box.width / 2
+    const y = box.top + box.height / 2
+    const origin = `${x}px ${y}px`
     const radius = Math.hypot(
       Math.max(x, innerWidth - x),
       Math.max(y, innerHeight - y)
     )
+
     document
       .startViewTransition(() => {
         flushSync(() => setTheme(next))
@@ -28,13 +33,15 @@ export function ThemeToggle({ className }: { className?: string }) {
         document.documentElement.animate(
           {
             clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${radius}px at ${x}px ${y}px)`,
+              `circle(0px at ${origin})`,
+              `circle(${radius}px at ${origin})`,
             ],
+            scale: ["1.12", "1"], // the "pop"
+            transformOrigin: [origin, origin],
           },
           {
-            duration: 700,
-            easing: "ease-in-out",
+            duration: 900,
+            easing: "cubic-bezier(0.7, 0, 0.2, 1)",
             pseudoElement: "::view-transition-new(root)",
           }
         )

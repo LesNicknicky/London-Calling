@@ -8,6 +8,7 @@ import { Sketch } from "./Sketch"
 import { ICONS, ROUNDEL, laptop, penTool, roundel, type IconKey } from "./icons"
 import { useTitleLayout } from "./useTitleLayout"
 import { fillers, useBleed } from "./fillers"
+import { playIntro, scatter } from "./coverMotion"
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin)
 
@@ -473,75 +474,9 @@ export function LondonCover() {
       }
 
       /* intro */
-      const ORIGIN = {
-        left: "0% 50%",
-        right: "100% 50%",
-        top: "50% 0%",
-        bottom: "50% 100%",
-      } as const
-      const dir = (el: Element) =>
-        (el as SVGGElement).dataset.from as keyof typeof ORIGIN
-      gsap.set(panels, {
-        transformOrigin: (_i: number, el: Element) => ORIGIN[dir(el)],
+      const intro = playIntro(svg, () => {
+        introDone.current = true
       })
-      gsap.set($(".art"), { autoAlpha: 0 })
-
-      const intro = gsap
-        .timeline({
-          defaults: { ease: "power3.out" },
-          onComplete: () => {
-            introDone.current = true
-            gsap.set(panels, { transformOrigin: "50% 50%" })
-          },
-        })
-        .from(
-          panels,
-          {
-            scaleX: (_i: number, el: Element) =>
-              ["left", "right"].includes(dir(el)) ? 0 : 1,
-            scaleY: (_i: number, el: Element) =>
-              ["top", "bottom"].includes(dir(el)) ? 0 : 1,
-            duration: 0.8,
-            ease: "power4.inOut",
-            stagger: { amount: 0.9, from: "random" },
-          },
-          0
-        )
-        .to($(".art"), { autoAlpha: 1, duration: 0.01 }, 0.6)
-        .fromTo(
-          $(".art .sk"),
-          { drawSVG: "0%" },
-          {
-            drawSVG: "100%",
-            duration: 1,
-            ease: "power2.inOut",
-            stagger: { amount: 1.1, from: "random" },
-          },
-          0.6
-        )
-        .from($(".art .lbl"), { opacity: 0, duration: 0.4, stagger: 0.05 }, 1.4)
-        .from(
-          $(".name-copy"),
-          { autoAlpha: 0, y: 10, duration: 0.5, stagger: 0.08 },
-          1.6
-        )
-        .from(
-          $(".ltr-a"),
-          { y: 150, duration: 0.9, ease: "back.out(1.6)", stagger: 0.07 },
-          1.2
-        )
-        .from(
-          $(".ltr-b"),
-          { y: -150, duration: 1, ease: "bounce.out", stagger: 0.06 },
-          1.45
-        )
-        .fromTo(
-          $(".title"),
-          { scale: 1.03, transformOrigin: "50% 50%" },
-          { scale: 1, duration: 0.6, ease: "elastic.out(1,0.35)" },
-          2.3
-        )
-      if (reduce) intro.timeScale(2.5)
       if (introDone.current) intro.progress(1) // no replay on resize
 
       /* hover and focus */
@@ -566,7 +501,6 @@ export function LondonCover() {
             overwrite: "auto",
           }
         )
-        $(".dest")[0].textContent = "London calls"
         const art = panel.querySelector(".art")
         switch (panel.dataset.icon) {
           case "phone":
@@ -663,7 +597,6 @@ export function LondonCover() {
           gsap.set(panel.querySelectorAll(".rain path"), { y: 0, opacity: 1 })
         if (panel.dataset.icon === "eye" && eyeSpin)
           gsap.to(eyeSpin, { timeScale: 1, duration: 1, ease: "power2.out" })
-        $(".dest")[0].textContent = ""
       })
 
       panels.forEach((p) => {
@@ -703,44 +636,14 @@ export function LondonCover() {
       const title = $(".title")[0]
 
       /* click anywhere: scatter, then go to Projects */
-      const disperse = safe((e: Event) => {
+      const disperse = safe((e: MouseEvent) => {
         e.preventDefault()
         if (leaving) return
         leaving = true
         intro.progress(1).kill()
         svg.style.pointerEvents = "none"
-        svg
-          .querySelectorAll("g[clip-path]")
-          .forEach((g) => g.removeAttribute("clip-path"))
-
-        const pieces = [
-          ...panels,
-          ...Array.from(
-            svg.querySelectorAll<SVGGraphicsElement>(".ltr, .dest")
-          ),
-        ]
-        const away = pieces.map((el) => {
-          const b = el.getBBox()
-          return {
-            x: (b.x + b.width / 2 - VIEW.w / 2) * 2,
-            y: (b.y + b.height / 2 - VIEW.h / 2) * 2,
-          }
-        })
-
-        gsap.to(pieces, {
-          x: (i: number) => away[i].x,
-          y: (i: number) => away[i].y,
-          rotation: () => gsap.utils.random(-45, 45),
-          scale: 0.4,
-          opacity: 0,
-          transformOrigin: "50% 50%",
-          duration: 0.7,
-          ease: "power3.in",
-          stagger: { amount: 0.2, from: "random" },
-          overwrite: true,
-          onComplete: () => {
-            location.hash = "projects"
-          },
+        scatter(svg, e, () => {
+          location.hash = "projects"
         })
       })
       svg.addEventListener("click", disperse)
@@ -857,16 +760,6 @@ export function LondonCover() {
           CALLING
         </text>
 
-        <text
-          x="585"
-          y="534"
-          fontSize="10"
-          letterSpacing="1"
-          className="fill-white motion-safe:animate-pulse"
-        >
-          POP IN, WON'T YOU?
-        </text>
-
         {layout && ready && (
           <>
             {SLOTS.map((s) => (
@@ -943,17 +836,6 @@ export function LondonCover() {
                 </text>
               </g>
             </Panel>
-
-            {/* station sign on the white bar, shown on hover */}
-            <text
-              className="dest fill-london-red font-display"
-              x={VIEW.w / 2}
-              y="279.4"
-              fontSize="10"
-              letterSpacing="3"
-              textAnchor="middle"
-              aria-hidden="true"
-            />
 
             {/* one <text> per letter so GSAP can move each one */}
             <g className="title cursor-pointer" aria-hidden="true">
