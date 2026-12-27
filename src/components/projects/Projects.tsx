@@ -39,11 +39,11 @@ const PROJECTS: Project[] = [
   },
   {
     title: "MMG CPs Log Monitoring",
-    tag: "Radio advertisement monitoring. Full-Stack Developer, internship at MBC Media Group",
+    tag: "Radio advertisement monitoring. Frontend Developer and Designer, internship at MBC Media Group",
     date: "May 2026 – Aug 2026",
     points: [
-      "Built a full-stack system, deployed on a department’s local network, that monitors daily changes in the airing of radio ads.",
-      "Developed a Slim 4 REST backend with MySQL for airing logs, and a React 19 + TypeScript dashboard to view them.",
+      "Designed the interface and built the React 19 + TypeScript dashboard for viewing airing logs, and presented the system.",
+      "Worked in a team on a full-stack system, deployed on a department’s local network, that monitors daily changes in the airing of radio ads.",
       "Managed server and client state with TanStack Query and Zustand, with TanStack Router for navigation.",
     ],
     stack: ["Slim 4", "MySQL", "React 19", "TypeScript", "TanStack", "Zustand"],

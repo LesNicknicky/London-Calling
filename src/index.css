@@ -51,7 +51,7 @@
 }
 
 .dark {
-  --background: #14234a;
+  --background: #12143a;
   --foreground: oklch(0.987 0.002 197.1);
   --card: oklch(0.218 0.008 223.9);
   --card-foreground: oklch(0.987 0.002 197.1);
@@ -83,13 +83,16 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.56 0.021 213.5);
 
-  --hm-blue: #34559f;
-  --hm-red: #c8434b;
-  --london-blue: #34559f;
-  --london-red: #c8434b;
-  --paper: #1d3166;
-  --ink: #fff1e2;
-  --line: #ffd9c2;
+  --hm-blue: #3d4ad0;
+  --hm-red: #e8323f;
+  --london-blue: #3d4ad0;
+  --london-red: #e8323f;
+  --paper: #2c36ac;
+  --ink: #ffffff;
+  --line: #ffffff;
+  --gutter: #12143a;
+  --night: #0c0e2c;
+  --gold: #ffd25a;
 }
 
 @theme inline {
@@ -168,9 +171,43 @@ a.panel { cursor: pointer; outline: none; }
 .tile .art { transition: color 0.35s; }
 .tile[data-lit] .art { color: #fff; }
 
+/* Tile hover fill lives in CSS so it can't stop halfway */
+.tile .fill {
+  clip-path: none !important;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s ease-out;
+}
+.tile:hover .fill { transform: scaleY(1); }
+
+/* West End lights: gold on blue */
 .dark .hm.bg-paper,
-.dark header a.text-hm-red { color: #ffd9c2; }
-.dark .page-body .bg-white { background-color: #fff4e6; }
+.dark header a.text-hm-red,
+.dark .page-body .bg-paper .text-hm-red { color: var(--gold); }
+.dark .page-body .bg-paper .border-hm-red { border-color: var(--gold); }
+.dark header nav a span span,
+.dark .stripe.bg-hm-red { background-color: var(--gold); }
+
+/* Night cover: indigo dividers */
+.dark #home { --background: var(--gutter); }
+.dark #home [aria-label="Toggle theme"] { background: var(--paper); color: #fff; }
+
+/* Inner page dividers, with night sky either side on wide screens */
+.dark .min-h-svh.bg-hm-blue {
+  --half: 36.5rem;
+  background: linear-gradient(90deg, var(--night) calc(50% - var(--half)),
+    var(--gutter) 0 calc(50% + var(--half)), var(--night) 0);
+}
+@media (min-width: 96rem) {
+  .dark .min-h-svh.bg-hm-blue { --half: 48.5rem; }
+}
+.dark .sticky.bg-hm-blue,
+.dark .page-body { background-color: var(--gutter); }
+.dark header nav a { border-color: var(--gutter); }
+.dark .page-body .bg-white { background-color: #fff1d6; }
+.dark .sweep.bg-white { background-color: var(--gutter); }
+.dark .page-body .bg-\[\#2350a5\] { background-color: var(--hm-blue); }
+.dark .page-body .bg-\[\#d9252f\] { background-color: var(--hm-red); }
 
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -181,3 +218,28 @@ a.panel { cursor: pointer; outline: none; }
   50% { opacity: 1; transform: scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
+
+/* London night (dark mode) */
+.spark {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.night-bus { animation: bus-pass 22s linear infinite; }
+.night-bus .sk { stroke-width: 2.2; }
+.headlight {
+  position: absolute;
+  right: 92%;
+  bottom: 1.75rem;
+  width: 8rem;
+  height: 2.5rem;
+  background: linear-gradient(to left, rgb(255 230 150 / 0.55), transparent);
+  clip-path: polygon(100% 35%, 0 0, 0 100%, 100% 65%);
+}
+@keyframes bus-pass {
+  0% { translate: 100vw 0; }
+  60%, 100% { translate: -20rem 0; }
+}

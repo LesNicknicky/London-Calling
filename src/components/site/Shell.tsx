@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react"
+import { LondonNight } from "./LondonNight"
 import { Navbar, type Page } from "./Navbar"
 import { Tile } from "./Tile"
 import { useShellMotion } from "./useShellMotion"
@@ -70,6 +71,8 @@ export function Shell({
           <div key={c} className={`sweep absolute inset-0 ${c}`} />
         ))}
       </div>
+
+      <LondonNight />
     </div>
   )
-}
+} 
