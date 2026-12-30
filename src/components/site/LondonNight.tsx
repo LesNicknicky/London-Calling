@@ -1,26 +1,40 @@
-import { Doodle } from "@/components/site/Tile"
-
-const LIGHTS = Array.from({ length: 18 }, (_, i) => ({
-  left: `${(i * 43) % 97}%`,
-  top: `${(i * 29) % 91}%`,
-  animationDelay: `-${(i * 0.37) % 2.8}s`,
-}))
+import { useEffect, useRef } from "react"
 
 export function LondonNight() {
+  const layer = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const add = (className: string, style = "") => {
+      const el = document.createElement("span")
+      el.className = className
+      el.style.cssText = style
+      el.onanimationend = () => el.remove()
+      layer.current?.append(el)
+      return el
+    }
+    const play = (e: MouseEvent) => {
+      if (!document.documentElement.classList.contains("dark")) return
+      const target = e.target as Element
+      if (target.closest('[aria-label="Toggle theme"]')) return
+      if (target.closest(".tile")) add("flash")
+      for (let i = 0; i < 6; i++) {
+        add(
+          "love",
+          `left:${e.clientX}px;top:${e.clientY}px;--x:${(i - 2.5) * 22}px;animation-delay:${i * 40}ms`
+        ).textContent = "♥\uFE0E"
+      }
+    }
+    addEventListener("click", play)
+    return () => removeEventListener("click", play)
+  }, [])
+
   return (
-    <div aria-hidden="true" className="london-night pointer-events-none hidden dark:block">
-      <div className="fixed inset-0 z-20 overflow-hidden">
-        {LIGHTS.map((style, i) => (
-          <span key={i} className="star spark" style={style} />
-        ))}
-      </div>
-      {/* a normal block at the end of the page, so it can't cover anything */}
-      <div className="relative -mx-2 mt-2 -mb-2 h-32 overflow-hidden bg-(--night)">
-        <div className="night-bus absolute bottom-0 left-0 text-(--gold)">
-          <span className="headlight" />
-          <Doodle icon="busSide" className="h-28 w-40" />
-        </div>
-      </div>
+    <div ref={layer} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 hidden overflow-hidden dark:block">
+      <span className="dots" />
+      <span className="postcard">
+        Wish you were here
+        <small>(I don't. I'm busy.)</small>
+      </span>
     </div>
   )
 }

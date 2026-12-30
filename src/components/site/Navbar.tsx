@@ -23,7 +23,7 @@ export function Navbar({ current }: { current: Page }) {
               href={`#${id}`}
               aria-current={id === current ? "page" : undefined}
               className={cn(
-                "group flex items-center justify-center border-l-4 border-hm-blue py-3 text-center font-display text-base tracking-wider first:border-l-0 md:text-xl xl:text-2xl",
+               "group flex items-center justify-center border-l-4 border-hm-blue py-3 text-center font-display text-base tracking-wider max-lg:[&:nth-child(3n+1)]:border-l-0 lg:first:border-l-0 md:text-xl xl:text-2xl",
                 "text-hm-blue dark:text-white"
               )}
             >

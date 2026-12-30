@@ -91,7 +91,7 @@ export function Diaries() {
           <article
             key={e.title}
             className={cn(
-              "hm-in relative grid items-center gap-10 p-8 md:p-10 lg:grid-cols-2",
+              "hm-in relative grid grid-cols-1 items-center gap-10 p-6 md:p-10 lg:grid-cols-2",
               red ? "bg-hm-red text-white" : "bg-paper text-hm-blue dark:text-white"
             )}
           >
@@ -100,10 +100,10 @@ export function Diaries() {
               className="pointer-events-none absolute inset-3 border-4 border-current opacity-30"
             />
 
-            <div className={cn("relative", red && "lg:order-2")}>
+            <div className={cn("relative min-w-0", red && "lg:order-2")}>
               {/* street sign */}
               <header className="inline-block -rotate-1 border-4 border-hm-blue bg-white px-5 py-2 text-hm-blue shadow-[6px_6px_0_rgba(0,0,0,0.3)]">
-                <h2 className="font-display text-5xl tracking-wide md:text-6xl">
+                <h2 className="font-display text-4xl tracking-wide md:text-6xl">
                   {e.title}
                 </h2>
                 {e.when && (
@@ -132,7 +132,7 @@ export function Diaries() {
               )}
             </div>
 
-            <div className="relative flex min-h-56 flex-col justify-center gap-8 lg:sticky lg:top-6 lg:self-start">
+           <div className="relative flex min-h-56 min-w-0 flex-col justify-center gap-8 lg:sticky lg:top-6 lg:self-start">
               {e.photos.map((src, n) => (
                 <figure
                   key={src}
