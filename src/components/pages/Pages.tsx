@@ -24,6 +24,8 @@ function Cert({ title, by, image }: (typeof CERTS)[number]) {
         <img
           src={image}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 size-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
         />
       </button>
@@ -41,6 +43,8 @@ function Cert({ title, by, image }: (typeof CERTS)[number]) {
             <img
               src={image}
               alt={title}
+              loading="lazy"
+              decoding="async"
               className="max-h-[88svh] max-w-[90vw]"
             />
           </button>

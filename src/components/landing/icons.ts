@@ -59,33 +59,72 @@ const busFront: Draw = (p) => {
   p.line(bx + bw + 7, by + 38, bx + bw + 7, by + 54, 1.6)
 }
 
+// Tower Bridge: two turreted towers, high walkways, a road deck and swooping chains
 const bridge: Draw = (p) => {
   const w = 210,
-    h = 150,
-    a = 48,
-    b = w - 48,
+    deck = 108,
     cx = w / 2
-  ;[a, b].forEach((t) => {
-    p.line(t - 14, 30, t - 14, h - 16)
-    p.line(t + 14, 30, t + 14, h - 16)
-    p.line(t - 14, 30, t, 12)
-    p.line(t + 14, 30, t, 12)
-    p.line(t, 12, t, 4, 1.6)
-    p.line(t, 4, t + 8, 7, 1.4)
-    p.line(t + 8, 7, t, 10, 1.4)
-    for (let k = -11; k <= 11; k += 4.4)
-      p.line(t + k, 44, t + k, h - 24 - p.rand() * 8, 1.3)
+  ;[62, 148].forEach((t) => {
+    // tower walls
+    p.line(t - 16, 40, t - 16, 134)
+    p.line(t + 16, 40, t + 16, 134)
+    p.line(t - 16, 40, t + 16, 40)
+    p.line(t - 21, 134, t + 21, 134)
+    // corner turrets and pointed roof
+    ;[-13, 13].forEach((o) => {
+      p.line(t + o - 3, 40, t + o - 3, 26, 1.6)
+      p.line(t + o + 3, 40, t + o + 3, 26, 1.6)
+      p.line(t + o - 4, 26, t + o, 15, 1.6)
+      p.line(t + o, 15, t + o + 4, 26, 1.6)
+    })
+    p.line(t - 8, 40, t, 14)
+    p.line(t, 14, t + 8, 40)
+    p.line(t, 14, t, 5, 1.4)
+    // two rows of arched windows
+    ;[54, 74].forEach((y) =>
+      [-7, 7].forEach((o) => {
+        p.line(t + o - 3, y + 11, t + o - 3, y, 1.2)
+        p.arc(t + o, y, 3, 4, PI, TAU, 1.2)
+        p.line(t + o + 3, y, t + o + 3, y + 11, 1.2)
+      })
+    )
+    // archway over the road
+    p.line(t - 8, deck, t - 8, 99, 1.6)
+    p.arc(t, 99, 8, 8, PI, TAU, 1.6)
+    p.line(t + 8, 99, t + 8, deck, 1.6)
   })
-  p.line(a + 14, h - 44, b - 14, h - 44)
-  p.line(a + 14, 46, b - 14, 46)
-  p.arc(cx, 46, (b - a) / 2 - 14, 20, 0, PI)
-  p.line(8, h - 24, a - 14, h - 44)
-  p.line(b + 14, h - 44, w - 8, h - 24)
+  // high-level walkways with lattice
+  p.line(78, 45, 132, 45)
+  p.line(78, 54, 132, 54)
+  for (let x = 78; x < 132; x += 9) {
+    p.line(x, 54, x + 4.5, 45, 1)
+    p.line(x + 4.5, 45, x + 9, 54, 1)
+  }
+  // road deck
+  p.line(4, deck, w - 4, deck, 2.4)
+  p.line(4, deck + 6, 46, deck + 6, 1.4)
+  p.line(78, deck + 6, 132, deck + 6, 1.4)
+  p.line(164, deck + 6, w - 4, deck + 6, 1.4)
+  // chains and hangers, mirrored on both sides
+  ;[1, -1].forEach((s) => {
+    const x = (d: number) => cx - s * d
+    p.curve([
+      [x(59), 50],
+      [x(71), 80],
+      [x(86), 100],
+      [x(101), deck],
+    ])
+    ;[
+      [68, 74],
+      [78, 90],
+      [89, 102],
+    ].forEach(([d, y]) => p.line(x(d), y, x(d), deck, 1))
+  })
   p.group("wifi")
-  for (let i = 1; i < 4; i++) p.arc(cx, 38, i * 6, i * 6, -2.36, -0.78, 1.8)
-  p.arc(cx, 38, 1.6, 1.6, 0, TAU, 2.2)
+  for (let i = 1; i < 4; i++) p.arc(cx, 34, i * 6, i * 6, -2.36, -0.78, 1.8)
+  p.arc(cx, 34, 1.6, 1.6, 0, TAU, 2.2)
   p.group()
-  for (let k = 0; k < 5; k++) p.arc(26 + k * 40, h - 6, 14, 3, 0, PI, 1.2)
+  for (let k = 0; k < 5; k++) p.arc(25 + k * 40, 142, 14, 3, 0, PI, 1.2)
 }
 
 const ben: Draw = (p) => {
@@ -112,7 +151,7 @@ const ben: Draw = (p) => {
   p.line(cx - 10, 106, cx - 10, h - 30, 1.5)
   p.line(cx + 10, 106, cx + 10, h - 30, 1.5)
   for (let i = -17; i <= 17; i += 4.4)
-    p.line(cx + i, 112, cx + i, h - 18 - p.rand() * 8, 1.2)
+    p.line(cx + i, 112, cx + i, h - 22, 1.2)
   p.group("cursor")
   const pts = [
     [16, 8],
@@ -192,36 +231,35 @@ const jack: Draw = (p) => {
   p.line(10, h / 2 + 5, w - 10, h / 2 + 5, 1.6)
   p.line(cx - 5, 8, cx - 5, h - 8, 1.6)
   p.line(cx + 5, 8, cx + 5, h - 8, 1.6)
-  for (let k = 14; k < w - 14; k += 8) {
-    p.line(k, 3, k + 3, 3, 1)
-    p.line(k, h - 3, k + 3, h - 3, 1)
-  }
 }
 
 const umbrella: Draw = (p) => {
-  const h = 64,
-    cx = 44,
+  const cx = 50,
     cy = 30
-  p.arc(cx, cy, 28, 24, PI, TAU)
-  for (let i = 0; i < 3; i++) p.arc(cx - 18.7 + i * 18.7, cy, 9.3, 6, 0, PI)
-  p.line(cx, cy - 24, cx - 12, cy, 1.4)
-  p.line(cx, cy - 24, cx + 12, cy, 1.4)
-  p.line(cx, cy + 4, cx, cy + 22)
-  p.arc(cx - 6, cy + 22, 6, 6, 0, PI)
-  p.group("rain")
-  ;(
-    [
-      [34, -18],
-      [42, -6],
-      [32, 6],
-      [-40, -12],
-    ] as const
-  ).forEach(([dx, dy]) =>
-    p.line(cx + dx, cy + dy, cx + dx - 3, cy + dy + 7, 1.4)
+  // canopy, tip and scalloped edge
+  p.arc(cx, cy, 30, 24, PI, TAU)
+  p.line(cx, 6, cx, 2)
+  for (let i = -1; i <= 1; i++) p.arc(cx + i * 20, cy, 10, 5, 0, PI)
+  // ribs, bowed to follow the dome
+  ;[-1, 1].forEach((s) =>
+    p.curve(
+      [
+        [cx, 6],
+        [cx + s * 8, 16],
+        [cx + s * 10, cy],
+      ],
+      1.4
+    )
   )
+  // shaft and hook
+  p.line(cx, cy + 5, cx, 54)
+  p.arc(cx - 5, 54, 5, 5, 0, PI)
+  p.group("rain")
+  ;[-1, 1].forEach((s) => {
+    p.line(cx + s * 37, 12, cx + s * 37 - 3, 19, 1.4)
+    p.line(cx + s * 34, 40, cx + s * 34 - 3, 47, 1.4)
+  })
   p.group()
-  p.arc(cx + 22, h - 6, 15, 3, 0, TAU, 1.2)
-  p.arc(cx + 22, h - 6, 8, 1.6, 0, TAU, 1)
 }
 
 const eye: Draw = (p) => {

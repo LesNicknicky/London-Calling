@@ -30,7 +30,6 @@ export function LondonNight() {
 
   return (
     <div ref={layer} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 hidden overflow-hidden dark:block">
-      <span className="dots" />
       <span className="postcard">
         Wish you were here
         <small>(I don't. I'm busy.)</small>

@@ -10,6 +10,13 @@ type Entry = {
   photos: string[] // files in public/stories/
   crop?: boolean // cuts off the right side of the photos
   href?: string
+  // the quick read for recruiters; the story then folds away underneath
+  brief?: {
+    problem: string
+    solution: string
+    contribution: string
+    result: string
+  }
 }
 
 const ENTRIES: Entry[] = [
@@ -29,6 +36,12 @@ const ENTRIES: Entry[] = [
     title: "Intern Material",
     when: "August 18, 2026",
     summary: "Last day at MMG. I was absolutely fine, thanks ever so much for asking.",
+    brief: {
+      problem: "Daily changes in how radio ads were airing needed to be monitored.",
+      solution: "A full-stack monitoring system on the department's local network: a React 19 and TypeScript dashboard backed by Slim 4 and MySQL.",
+      contribution: "I designed the interface, built the dashboard with TanStack Query, TanStack Router and Zustand, and presented the system.",
+      result: "A working system deployed on the local network, and a final presentation to close the internship.",
+    },
     story: [
       "Right, let's be honest from the off: Anthony, the one with the glasses, was the actual brains of the operation. I was the presenter, the designer and the frontend developer. Which is to say, he made it think, I made it presentable, and then I stood in front of it looking as though I had a clue.",
       "We were building something to keep track of radio ads going out, and every day came with a small miracle: coffee packets, in the drawers, that we were allowed to have. Allowed! I'd love to tell you a passion for software got me through. It was the drawer.",
@@ -51,6 +64,12 @@ const ENTRIES: Entry[] = [
     title: "Engineer Material",
     when: "Third year",
     summary: "I met Software Engineering. It did not go gently.",
+    brief: {
+      problem: "Air quality is hard to see, so an air purifier needs monitoring built in.",
+      solution: "Aerosaur, a smart air purifier with air quality monitoring and a premium subscription system.",
+      contribution: "I led backend development across two semesters: REST APIs in Express, webhook integrations, DynamoDB schema design and sprint planning.",
+      result: "Subscriptions with real-time event handling and automated billing, taken through to the final defence.",
+    },
     story: [
       "Picture the final defence. There's Aerosaur, our smart air purifier, and there's us, struggling. I'd love to say we struggled with a certain elegance, but I try not to tell fibs on my own website.",
       "Stood there, I kept thinking: are we doing this right? Probably not. Is this what learning is? Scratching at the surface of something enormous with one tiny, useless fingernail while people watch? Because nobody put that in the brochure.",
@@ -79,6 +98,16 @@ const ENTRIES: Entry[] = [
 ]
 
 const STAMPS: IconKey[] = ["tea", "bus", "ben", "phone", "eye"]
+
+const STEPS = ["problem", "solution", "contribution", "result"] as const
+
+function Story({ paragraphs }: { paragraphs: string[] }) {
+  return paragraphs.map((p) => (
+    <p key={p} className="mt-3 max-w-prose text-sm leading-7">
+      {p}
+    </p>
+  ))
+}
 
 export function Diaries() {
   return (
@@ -115,11 +144,30 @@ export function Diaries() {
                 {e.summary}
               </p>
               <span className="stripe my-3 block h-1 w-20 origin-left bg-current" />
-              {e.story.map((p) => (
-                <p key={p} className="mt-3 max-w-prose text-sm leading-7">
-                  {p}
-                </p>
-              ))}
+              {e.brief ? (
+                <>
+                  <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {STEPS.map((step, n) => (
+                      <div key={step} className="border-2 border-current p-4">
+                        <dt className="font-display text-2xl tracking-wide capitalize">
+                          {n + 1}. {step}
+                        </dt>
+                        <dd className="mt-1 text-sm leading-6 font-semibold">
+                          {e.brief![step]}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <details className="mt-5">
+                    <summary className="cursor-pointer py-2 font-semibold underline underline-offset-4">
+                      Read the diary version
+                    </summary>
+                    <Story paragraphs={e.story} />
+                  </details>
+                </>
+              ) : (
+                <Story paragraphs={e.story} />
+              )}
               {e.href && (
                 <a
                   href={e.href}

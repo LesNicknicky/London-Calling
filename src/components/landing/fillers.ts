@@ -51,9 +51,17 @@ export function useBleed(ref: RefObject<HTMLDivElement | null>) {
       setBleed((p) => (p && p.ex === ex && p.ey === ey ? p : { ex, ey }))
     }
     measure()
-    const ro = new ResizeObserver(measure)
+    // wait for resizing to settle, since every change rebuilds the cover
+    let timer = 0
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer)
+      timer = window.setTimeout(measure, 150)
+    })
     ro.observe(el)
-    return () => ro.disconnect()
+    return () => {
+      clearTimeout(timer)
+      ro.disconnect()
+    }
   }, [ref])
 
   return bleed
