@@ -93,16 +93,9 @@ export function useShellMotion(
       )
 
       q(".tile").forEach((t: HTMLElement) => {
-        const fill = t.querySelector(".fill")
         const art = t.querySelector(".art")
         const hover = (lit: boolean) => {
           t.toggleAttribute("data-lit", lit)
-          gsap.to(fill, {
-            clipPath: lit ? OPEN : SHUT[3],
-            duration: 0.5,
-            ease: "power3.out",
-            overwrite: true,
-          })
           gsap.to(art, {
             scale: lit ? 1.15 : 1,
             rotation: lit ? -6 : 0,

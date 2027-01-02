@@ -31,10 +31,13 @@ export class Pen {
   private grp = ""
   private seed: number
   private f: Fit
+  private rough: number
 
-  constructor(seed: number, f: Fit) {
+  /** rough: 1 is a scratchy chalk sketch, lower is a cleaner line. */
+  constructor(seed: number, f: Fit, rough = 1) {
     this.seed = seed
     this.f = f
+    this.rough = rough
   }
 
   rand() {
@@ -42,7 +45,7 @@ export class Pen {
     return this.seed / 2147483647
   }
   private jit(n: number) {
-    return (this.rand() - 0.5) * 2 * n
+    return (this.rand() - 0.5) * 2 * n * this.rough
   }
   private X(x: number) {
     return (this.f.ox + x * this.f.k).toFixed(1)
@@ -84,7 +87,7 @@ export class Pen {
 
   line(x1: number, y1: number, x2: number, y2: number, w = 2) {
     this.wob(x1, y1, x2, y2, w, 1.2)
-    if (this.rand() < 0.35) this.wob(x1, y1, x2, y2, w * 0.5, 1.4) // pen overdraw
+    if (this.rand() < 0.35 && this.rough === 1) this.wob(x1, y1, x2, y2, w * 0.5, 1.4) // pen overdraw
   }
 
   arc(
@@ -97,7 +100,7 @@ export class Pen {
     w = 2
   ) {
     const n = Math.max(
-      6,
+      this.rough === 1 ? 6 : 24, // clean circles need more points
       Math.round((Math.abs(a1 - a0) * Math.max(rx, ry)) / 10)
     )
     let d = ""

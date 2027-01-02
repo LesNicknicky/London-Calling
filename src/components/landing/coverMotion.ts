@@ -3,10 +3,23 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin"
 
 gsap.registerPlugin(DrawSVGPlugin)
 
-const box = (el: Element) => (el as SVGGraphicsElement).getBBox()
-const mid = (el: Element) => {
-  const b = box(el)
-  return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+/** getBBox is costly, so each element is measured only once per animation. */
+const measurer = () => {
+  const seen = new Map<Element, ReturnType<typeof read>>()
+  const read = (el: Element) => {
+    const b = (el as SVGGraphicsElement).getBBox()
+    return {
+      x: b.x + b.width / 2,
+      y: b.y + b.height / 2,
+      w: b.width,
+      h: b.height,
+    }
+  }
+  return (el: Element) => {
+    let m = seen.get(el)
+    if (!m) seen.set(el, (m = read(el)))
+    return m
+  }
 }
 const centre = (svg: SVGSVGElement) => {
   const v = svg.viewBox.baseVal
@@ -17,6 +30,7 @@ const centre = (svg: SVGSVGElement) => {
 export function playIntro(svg: SVGSVGElement, onComplete: () => void) {
   const q = gsap.utils.selector(svg)
   const c = centre(svg)
+  const mid = measurer()
   const far = (el: Element) => Math.hypot(mid(el).x - c.x, mid(el).y - c.y)
   const panels: Element[] = q(".panel").sort(
     (a: Element, b: Element) => far(b) - far(a) // outside first
@@ -34,8 +48,8 @@ export function playIntro(svg: SVGSVGElement, onComplete: () => void) {
         autoAlpha: 0,
         scale: 0.2,
         rotation: () => gsap.utils.random(-30, 30),
-        xPercent: (_i, el: Element) => ((mid(el).x - c.x) / box(el).width) * 70,
-        yPercent: (_i, el: Element) => ((mid(el).y - c.y) / box(el).height) * 70,
+        xPercent: (_i, el: Element) => ((mid(el).x - c.x) / mid(el).w) * 70,
+        yPercent: (_i, el: Element) => ((mid(el).y - c.y) / mid(el).h) * 70,
         transformOrigin: "50% 50%",
       },
       {
@@ -120,6 +134,7 @@ export function playIntro(svg: SVGSVGElement, onComplete: () => void) {
 /** Disperse: a shockwave from the click throws every card off the page. */
 export function scatter(svg: SVGSVGElement, e: MouseEvent, done: () => void) {
   const q = gsap.utils.selector(svg)
+  const mid = measurer()
   let from = centre(svg)
   const m = svg.getScreenCTM()
   // e.detail is 0 for keyboard presses, so those burst from the middle

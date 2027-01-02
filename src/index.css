@@ -167,7 +167,7 @@
 .lbl { fill: currentColor; font-family: var(--font-display); }
 a.panel { cursor: pointer; outline: none; }
 .panel:focus-visible rect { stroke: #fff; stroke-width: 4; }
-.hm .sk { stroke-width: 1.15; }
+.hm .sk { stroke-width: 2.2; }
 .tile .art { transition: color 0.35s; }
 .tile[data-lit] .art { color: #fff; }
 
